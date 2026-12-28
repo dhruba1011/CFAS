@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tally ERP 9 Practical Assignments (2027-2028)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #FFFBEB; /* Solid soft warm yellow-white background */
+      color: #1F2937;
+    }
+
+    /* Smooth section transition */
+    .tab-section {
+      display: none;
+      animation: fadeIn 0.25s ease-in-out;
+    }
+    .tab-section.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Custom Scrollbar for tables */
+    .table-scroll::-webkit-scrollbar {
+      height: 8px;
+    }
+    .table-scroll::-webkit-scrollbar-track {
+      background: #FEF3C7;
+      border-radius: 9999px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: #EA580C;
+      border-radius: 9999px;
+    }
+
+    /* Print Styles */
+    @media print {
+      header, .no-print, #mobile-menu {
+        display: none !important;
+      }
+      body {
+        background-color: #FFFFFF !important;
+        color: #000000 !important;
+      }
+      .tab-section {
+        display: none !important;
+      }
+      .tab-section.active {
+        display: block !important;
+        animation: none !important;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #D1D5DB !important;
+      }
+      table {
+        font-size: 11px !important;
+      }
+      th, td {
+        padding: 6px 8px !important;
+      }
+      @page {
+        margin: 12mm;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Sticky Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-orange-600 border-b-4 border-yellow-400 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Brand / Logo -->
+        <button onclick="switchTab('home')" class="flex items-center space-x-2.5 text-left focus:outline-none">
+          <div class="w-10 h-10 rounded-lg bg-yellow-400 text-orange-900 flex items-center justify-center font-extrabold text-xl shadow-sm">
+            T
+          </div>
+          <div class="leading-tight">
+            <span class="block text-white font-bold text-base sm:text-lg tracking-tight">Tally ERP 9</span>
+            <span class="block text-yellow-200 text-xs font-medium">Practical Assignments</span>
+          </div>
+        </button>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden md:flex items-center space-x-2" aria-label="Main Navigation">
+          <button data-tab="home" onclick="switchTab('home')" class="nav-btn px-4 py-2 rounded-lg font-semibold text-sm transition-colors duration-150 bg-yellow-400 text-orange-900 shadow-sm">
+            Home
+          </button>
+          <button data-tab="assignment-1" onclick="switchTab('assignment-1')" class="nav-btn px-4 py-2 rounded-lg font-semibold text-sm transition-colors duration-150 text-white hover:bg-orange-500">
+            Assignment 1
+          </button>
+          <button data-tab="assignment-2" onclick="switchTab('assignment-2')" class="nav-btn px-4 py-2 rounded-lg font-semibold text-sm transition-colors duration-150 text-white hover:bg-orange-500">
+            Assignment 2
+          </button>
+          <button data-tab="assignment-3" onclick="switchTab('assignment-3')" class="nav-btn px-4 py-2 rounded-lg font-semibold text-sm transition-colors duration-150 text-white hover:bg-orange-500">
+            Assignment 3
+          </button>
+          <button data-tab="assignment-4" onclick="switchTab('assignment-4')" class="nav-btn px-4 py-2 rounded-lg font-semibold text-sm transition-colors duration-150 text-white hover:bg-orange-500">
+            Assignment 4
+          </button>
+        </nav>
+
+        <!-- Mobile Hamburger Button -->
+        <div class="md:hidden flex items-center">
+          <button id="menu-toggle" onclick="toggleMobileMenu()" aria-label="Toggle Menu" class="p-2 rounded-lg bg-orange-700 text-yellow-300 hover:bg-orange-800 focus:outline-none">
+            <svg id="hamburger-icon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16"></path>
+            </svg>
+            <svg id="close-icon" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="hidden md:hidden bg-orange-700 border-t border-orange-500 px-4 pt-2 pb-4 space-y-1.5 shadow-lg">
+      <button data-tab="home" onclick="switchTab('home'); toggleMobileMenu();" class="mobile-nav-btn w-full text-left px-4 py-3 rounded-lg font-semibold text-sm bg-yellow-400 text-orange-900">
+        Home
+      </button>
+      <button data-tab="assignment-1" onclick="switchTab('assignment-1'); toggleMobileMenu();" class="mobile-nav-btn w-full text-left px-4 py-3 rounded-lg font-semibold text-sm text-white hover:bg-orange-600">
+        Assignment 1
+      </button>
+      <button data-tab="assignment-2" onclick="switchTab('assignment-2'); toggleMobileMenu();" class="mobile-nav-btn w-full text-left px-4 py-3 rounded-lg font-semibold text-sm text-white hover:bg-orange-600">
+        Assignment 2
+      </button>
+      <button data-tab="assignment-3" onclick="switchTab('assignment-3'); toggleMobileMenu();" class="mobile-nav-btn w-full text-left px-4 py-3 rounded-lg font-semibold text-sm text-white hover:bg-orange-600">
+        Assignment 3
+      </button>
+      <button data-tab="assignment-4" onclick="switchTab('assignment-4'); toggleMobileMenu();" class="mobile-nav-btn w-full text-left px-4 py-3 rounded-lg font-semibold text-sm text-white hover:bg-orange-600">
+        Assignment 4
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ==================== SECTION 1: HOME ==================== -->
+    <section id="home" class="tab-section active">
+      <!-- Hero Card -->
+      <div class="bg-orange-600 text-white rounded-2xl p-6 sm:p-10 shadow-md border-b-4 border-yellow-400 mb-8">
+        <div class="inline-block bg-yellow-400 text-orange-900 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-4">
+          Financial Year: 2027 - 2028
+        </div>
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight mb-4">
+          Tally ERP 9 Practical Assignments
+        </h1>
+        <p class="text-orange-100 text-base sm:text-lg max-w-3xl leading-relaxed mb-6">
+          A complete, organized practical guide covering Company Creation, Ledger Groups, Balance Sheets, Stock Items, Godowns, Cost Centres, and Voucher Entries. Select any assignment below or use the navigation bar to begin.
+        </p>
+        <button onclick="switchTab('assignment-1')" class="inline-flex items-center px-6 py-3 rounded-xl bg-yellow-400 text-orange-900 font-bold text-sm sm:text-base hover:bg-yellow-300 transition-colors shadow-sm">
+          Start Assignment 1
+          <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- 4 Summary Cards Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- Card 1 -->
+        <button onclick="switchTab('assignment-1')" class="text-left bg-white rounded-2xl p-6 border-2 border-orange-200 hover:border-orange-500 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
+          <div>
+            <div class="w-11 h-11 rounded-xl bg-yellow-400 text-orange-900 font-extrabold flex items-center justify-center text-lg mb-4 group-hover:bg-orange-600 group-hover:text-white transition-colors">
+              01
+            </div>
+            <h2 class="text-lg font-bold text-orange-700 mb-2">Assignment 1</h2>
+            <p class="text-sm text-gray-600 font-medium leading-relaxed">
+              Company &amp; Ledger Creation
+            </p>
+          </div>
+          <div class="mt-5 pt-3 border-t border-yellow-200 flex items-center text-orange-600 font-semibold text-sm">
+            Open Assignment
+            <svg class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path>
+            </svg>
+          </div>
+        </button>
+
+        <!-- Card 2 -->
+        <button onclick="switchTab('assignment-2')" class="text-left bg-white rounded-2xl p-6 border-2 border-orange-200 hover:border-orange-500 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
+          <div>
+            <div class="w-11 h-11 rounded-xl bg-yellow-400 text-orange-900 font-extrabold flex items-center justify-center text-lg mb-4 group-hover:bg-orange-600 group-hover:text-white transition-colors">
+              02
+            </div>
+            <h2 class="text-lg font-bold text-orange-700 mb-2">Assignment 2</h2>
+            <p class="text-sm text-gray-600 font-medium leading-relaxed">
+              Balance Sheet 2027-28
+            </p>
+          </div>
+          <div class="mt-5 pt-3 border-t border-yellow-200 flex items-center text-orange-600 font-semibold text-sm">
+            Open Assignment
+            <svg class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path>
+            </svg>
+          </div>
+        </button>
+
+        <!-- Card 3 -->
+        <button onclick="switchTab('assignment-3')" class="text-left bg-white rounded-2xl p-6 border-2 border-orange-200 hover:border-orange-500 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
+          <div>
+            <div class="w-11 h-11 rounded-xl bg-yellow-400 text-orange-900 font-extrabold flex items-center justify-center text-lg mb-4 group-hover:bg-orange-600 group-hover:text-white transition-colors">
+              03
+            </div>
+            <h2 class="text-lg font-bold text-orange-700 mb-2">Assignment 3</h2>
+            <p class="text-sm text-gray-600 font-medium leading-relaxed">
+              Balance Sheet, Stock Items &amp; Voucher Entry
+            </p>
+          </div>
+          <div class="mt-5 pt-3 border-t border-yellow-200 flex items-center text-orange-600 font-semibold text-sm">
+            Open Assignment
+            <svg class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path>
+            </svg>
+          </div>
+        </button>
+
+        <!-- Card 4 -->
+        <button onclick="switchTab('assignment-4')" class="text-left bg-white rounded-2xl p-6 border-2 border-orange-200 hover:border-orange-500 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
+          <div>
+            <div class="w-11 h-11 rounded-xl bg-yellow-400 text-orange-900 font-extrabold flex items-center justify-center text-lg mb-4 group-hover:bg-orange-600 group-hover:text-white transition-colors">
+              04
+            </div>
+            <h2 class="text-lg font-bold text-orange-700 mb-2">Assignment 4</h2>
+            <p class="text-sm text-gray-600 font-medium leading-relaxed">
+              Balance Sheet, Godowns, Cost Centres &amp; Voucher Entry
+            </p>
+          </div>
+          <div class="mt-5 pt-3 border-t border-yellow-200 flex items-center text-orange-600 font-semibold text-sm">
+            Open Assignment
+            <svg class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path>
+            </svg>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 2: ASSIGNMENT 1 ==================== -->
+    <section id="assignment-1" class="tab-section">
+      <!-- Header Bar -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white rounded-2xl p-6 border-l-8 border-orange-600 shadow-sm mb-6 print-card">
+        <div>
+          <span class="inline-block bg-yellow-300 text-orange-900 text-xs font-bold uppercase px-2.5 py-0.5 rounded-md mb-1">Assignment 1</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-orange-700">Company Creation &amp; Ledger Creation</h1>
+        </div>
+        <button onclick="window.print()" class="no-print inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-orange-600 text-white font-semibold text-sm hover:bg-orange-700 transition-colors shadow-sm shrink-0">
+          <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+          </svg>
+          Print Assignment 1
+        </button>
+      </div>
+
+      <!-- Company Creation Table -->
+      <div class="bg-white rounded-2xl shadow-sm border border-orange-200 overflow-hidden mb-8 print-card">
+        <div class="bg-orange-600 text-white px-6 py-4">
+          <h2 class="text-lg font-bold">Company Creation: Gupta Trading Co.</h2>
+          <p class="text-yellow-200 text-xs mt-0.5">Open Tally ERP 9 &amp; create a company with the following details:</p>
+        </div>
+        <div class="overflow-x-auto table-scroll">
+          <table class="w-full text-left border-collapse min-w-[480px]">
+            <thead>
+              <tr class="bg-yellow-300 text-orange-950 text-sm font-bold uppercase">
+                <th class="px-6 py-3 border-b-2 border-orange-300 w-1/3">Field</th>
+                <th class="px-6 py-3 border-b-2 border-orange-300">Details</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-orange-100 text-sm">
+              <tr class="hover:bg-yellow-50"><td class="px-6 py-3 font-semibold text-gray-800">Name</td><td class="px-6 py-3">Gupta trading Co.</td></tr>
+              <tr class="bg-orange-50/50 hover:bg-yellow-50"><td class="px-6 py-3 font-semibold text-gray-800">Mailing Name</td><td class="px-6 py-3">Gupta trading Co.</td></tr>
+              <tr class="hover:bg-yellow-50"><td class="px-6 py-3 font-semibold text-gray-800">Address</td><td class="px-6 py-3">206 G T Road, Asansol</td></tr>
+              <tr class="bg-orange-50/50 hover:bg-yellow-50"><td class="px-6 py-3 font-semibold text-gray-800">Country</td><td class="px-6 py-3">India</td></tr>
+              <tr class="hover:bg-yellow-50"><td class="px-6 py-3 font-semibold text-gray-800">State</td><td class="px-6 py-3">West Benal</td></tr>
+              <tr class="bg-orange-50/50 hover:bg-yellow-50"><td class="px-6 py-3 font-semibold text-gray-800">PIN Code</td><td class="px-6 py-3">713304</td></tr>
+              <tr class="hover:bg-yellow-50"><td class="px-6 py-3 font-semibold text-gray-800">Mobile No.</td><td class="px-6 py-3">9878665544</td></tr>
+              <tr class="bg-orange-50/50 hover:bg-yellow-50"><td class="px-6 py-3 font-semibold text-gray-800">E-mail ID</td><td class="px-6 py-3">Gupta trading@gmail.com</td></tr>
+              <tr class="hover:bg-yellow-50"><td class="px-6 py-3 font-semibold text-gray-800">Financial Year From</td><td class="px-6 py-3">1-4-2027</td></tr>
+              <tr class="bg-orange-50/50 hover:bg-yellow-50"><td class="px-6 py-3 font-semibold text-gray-800">Books Beginning from</td><td class="px-6 py-3">1-4-2027</td></tr>
+              <tr class="hover:bg-yellow-50"><td class="px-6 py-3 font-semibold text-gray-800">Tally Vault</td><td class="px-6 py-3">No</td></tr>
+              <tr class="bg-orange-50/50 hover:bg-yellow-50"><td class="px-6 py-3 font-semibold text-gray-800">Security Control</td><td class="px-6 py-3">No</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Ledger Creation Table -->
+      <div class="bg-white rounded-2xl shadow-sm border border-orange-200 overflow-hidden print-card">
+        <div class="bg-orange-600 text-white px-6 py-4">
+          <h2 class="text-lg font-bold">Ledger Creation</h2>
+        </div>
+        <div class="overflow-x-auto table-scroll">
+          <table class="w-full text-left border-collapse min-w-[540px]">
+            <thead>
+              <tr class="bg-yellow-300 text-orange-950 text-sm font-bold uppercase">
+                <th class="px-6 py-3 border-b-2 border-orange-300 w-1/2">Ledger Name</th>
+                <th class="px-6 py-3 border-b-2 border-orange-300 w-1/2">Under Group</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-orange-100 text-sm">
+              <tr class="hover:bg-yellow-50"><td class="px-6 py-3">Share Capital, Joes Capital</td><td class="px-6 py-3 font-medium text-orange-800">Capital A/C</td></tr>
+              <tr class="bg-orange-50/50 hover:bg-yellow-50"><td class="px-6 py-3">Bank Loan</td><td class="px-6 py-3 font-medium text-orange-800">Loan Liability, loan received from any party</td></tr>
+              <tr class="hover:bg-yellow-50"><td class="px-6 py-3">Bills Payable</td><td class="px-6 py-3 font-medium text-orange-800">Current Liabilities</td></tr>
+              <tr class="bg-orange-50/50 hover:bg-yellow-50"><td class="px-6 py-3">Bill Receivable, Prepaid amount</td><td class="px-6 py-3 font-medium text-orange-800">Current Assets</td></tr>
+              <tr class="hover:bg-yellow-50"><td class="px-6 py-3">Machinery, Factory, Land &amp; building</td><td class="px-6 py-3 font-medium text-orange-800">Fixed assets</td></tr>
+              <tr class="bg-orange-50/50 hover:bg-yellow-50"><td class="px-6 py-3">Investing on share, any investment names</td><td class="px-6 py-3 font-medium text-orange-800">Bills Payable, Outstanding amount</td></tr>
+              <tr class="hover:bg-yellow-50"><td class="px-6 py-3">Credit sales, sales return</td><td class="px-6 py-3 font-medium text-orange-800">Sales A/C</td></tr>
+              <tr class="bg-orange-50/50 hover:bg-yellow-50"><td class="px-6 py-3">Credit purchase, purchase return</td><td class="px-6 py-3 font-medium text-orange-800">Purchase A/C</td></tr>
+              <tr class="hover:bg-yellow-50"><td class="px-6 py-3">Suspense ledger</td><td class="px-6 py-3 font-medium text-orange-800">Suspense</td></tr>
+              <tr class="bg-orange-50/50 hover:bg-yellow-50"><td class="px-6 py-3">Wages, Import duty, all purchase &amp; manufacturing expenses</td><td class="px-6 py-3 font-medium text-orange-800">Direct Expenses</td></tr>
+              <tr class="hover:bg-yellow-50"><td class="px-6 py-3">Office expenses, selling expenses &amp; financial expenses</td><td class="px-6 py-3 font-medium text-orange-800">Indirect expenses</td></tr>
+              <tr class="bg-orange-50/50 hover:bg-yellow-50"><td class="px-6 py-3">Income earned from the sale of goods and services</td><td class="px-6 py-3 font-medium text-orange-800">Direct Income</td></tr>
+              <tr class="hover:bg-yellow-50"><td class="px-6 py-3">Interest received, discount</td><td class="px-6 py-3 font-medium text-orange-800">Indirect Income</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 3: ASSIGNMENT 2 ==================== -->
+    <section id="assignment-2" class="tab-section">
+      <!-- Header Bar -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white rounded-2xl p-6 border-l-8 border-orange-600 shadow-sm mb-6 print-card">
+        <div>
+          <span class="inline-block bg-yellow-300 text-orange-900 text-xs font-bold uppercase px-2.5 py-0.5 rounded-md mb-1">Assignment 2</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-orange-700">Financial year: 01/04/2027 to 31/03/2028</h1>
+        </div>
+        <button onclick="window.print()" class="no-print inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-orange-600 text-white font-semibold text-sm hover:bg-orange-700 transition-colors shadow-sm shrink-0">
+          <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+          </svg>
+          Print Assignment 2
+        </button>
+      </div>
+
+      <!-- Balance Sheet Table -->
+      <div class="bg-white rounded-2xl shadow-sm border border-orange-200 overflow-hidden print-card">
+        <div class="bg-orange-600 text-white px-6 py-4">
+          <h2 class="text-lg font-bold">Balance Sheet</h2>
+        </div>
+        <div class="overflow-x-auto table-scroll">
+          <table class="w-full text-left border-collapse min-w-[640px]">
+            <thead>
+              <tr class="bg-yellow-300 text-orange-950 text-sm font-bold uppercase">
+                <th class="px-5 py-3 border-b-2 border-r border-orange-300 w-1/3">Liability</th>
+                <th class="px-5 py-3 border-b-2 border-r-2 border-orange-400 text-right w-1/6">Amount</th>
+                <th class="px-5 py-3 border-b-2 border-r border-orange-300 w-1/3">Assets</th>
+                <th class="px-5 py-3 border-b-2 border-orange-300 text-right w-1/6">Amount</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-orange-100 text-sm">
+              <tr class="hover:bg-yellow-50"><td class="px-5 py-3 border-r border-orange-100">Capital</td><td class="px-5 py-3 border-r-2 border-orange-300 text-right font-medium">50,000</td><td class="px-5 py-3 border-r border-orange-100">Furniture</td><td class="px-5 py-3 text-right font-medium">10,000</td></tr>
+              <tr class="bg-orange-50/50 hover:bg-yellow-50"><td class="px-5 py-3 border-r border-orange-100">Reserve</td><td class="px-5 py-3 border-r-2 border-orange-300 text-right font-medium">10,000</td><td class="px-5 py-3 border-r border-orange-100">Plant &amp; machinery</td><td class="px-5 py-3 text-right font-medium">5,000</td></tr>
+              <tr class="hover:bg-yellow-50"><td class="px-5 py-3 border-r border-orange-100">Profit &amp; Loss A/C</td><td class="px-5 py-3 border-r-2 border-orange-300 text-right font-medium">5,000</td><td class="px-5 py-3 border-r border-orange-100">Building</td><td class="px-5 py-3 text-right font-medium">5,000</td></tr>
+              <tr class="bg-orange-50/50 hover:bg-yellow-50"><td class="px-5 py-3 border-r border-orange-100">Loan</td><td class="px-5 py-3 border-r-2 border-orange-300 text-right font-medium">5,000</td><td class="px-5 py-3 border-r border-orange-100">Shyamal Dutta</td><td class="px-5 py-3 text-right font-medium">14,000</td></tr>
+              <tr class="hover:bg-yellow-50"><td class="px-5 py-3 border-r border-orange-100">Amal Karmakar</td><td class="px-5 py-3 border-r-2 border-orange-300 text-right font-medium">13,000</td><td class="px-5 py-3 border-r border-orange-100">Kamal Debnath</td><td class="px-5 py-3 text-right font-medium">6,000</td></tr>
+              <tr class="bg-orange-50/50 hover:bg-yellow-50"><td class="px-5 py-3 border-r border-orange-100">Bimal Dutta</td><td class="px-5 py-3 border-r-2 border-orange-300 text-right font-medium">7,000</td><td class="px-5 py-3 border-r border-orange-100">Loan &amp; Advance</td><td class="px-5 py-3 text-right font-medium">15,000</td></tr>
+              <tr class="hover:bg-yellow-50"><td class="px-5 py-3 border-r border-orange-100">Bill Payable</td><td class="px-5 py-3 border-r-2 border-orange-300 text-right font-medium">12,000</td><td class="px-5 py-3 border-r border-orange-100">Closing Stock</td><td class="px-5 py-3 text-right font-medium">10,000</td></tr>
+              <tr class="bg-orange-50/50 hover:bg-yellow-50"><td class="px-5 py-3 border-r border-orange-100">Out Rent</td><td class="px-5 py-3 border-r-2 border-orange-300 text-right font-medium">4,000</td><td class="px-5 py-3 border-r border-orange-100">Bill Receivable</td><td class="px-5 py-3 text-right font-medium">10,000</td></tr>
+              <tr class="hover:bg-yellow-50"><td class="px-5 py-3 border-r border-orange-100">Out Salary</td><td class="px-5 py-3 border-r-2 border-orange-300 text-right font-medium">5,000</td><td class="px-5 py-3 border-r border-orange-100">Cash</td><td class="px-5 py-3 text-right font-medium">12,000</td></tr>
+              <tr class="bg-orange-50/50 hover:bg-yellow-50"><td class="px-5 py-3 border-r border-orange-100">Out Expenses</td><td class="px-5 py-3 border-r-2 border-orange-300 text-right font-medium">8,000</td><td class="px-5 py-3 border-r border-orange-100">Uti</td><td class="px-5 py-3 text-right font-medium">10,000</td></tr>
+              <tr class="hover:bg-yellow-50"><td class="px-5 py-3 border-r border-orange-100"></td><td class="px-5 py-3 border-r-2 border-orange-300"></td><td class="px-5 py-3 border-r border-orange-100">Ubi</td><td class="px-5 py-3 text-right font-medium">12,000</td></tr>
+              <tr class="bg-orange-50/50 hover:bg-yellow-50"><td class="px-5 py-3 border-r border-orange-100"></td><td class="px-5 py-3 border-r-2 border-orange-300"></td><td class="px-5 py-3 border-r border-orange-100">Sbi</td><td class="px-5 py-3 text-right font-medium">10,000</td></tr>
+            </tbody>
+            <tfoot>
+              <tr class="bg-yellow-400 text-orange-950 font-extrabold text-sm border-t-2 border-orange-400">
+                <td class="px-5 py-3.5 border-r border-orange-400">Total:</td>
+                <td class="px-5 py-3.5 border-r-2 border-orange-500 text-right">1,19,000</td>
+                <td class="px-5 py-3.5 border-r border-orange-400">Total:</td>
+                <td class="px-5 py-3.5 text-right">1,19,000</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 4: ASSIGNMENT 3 ==================== -->
+    <section id="assignment-3" class="tab-section">
+      <!-- Header Bar -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white rounded-2xl p-6 border-l-8 border-orange-600 shadow-sm mb-6 print-card">
+        <div>
+          <span class="inline-block bg-yellow-300 text-orange-900 text-xs font-bold uppercase px-2.5 py-0.5 rounded-md mb-1">Assignment 3</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-orange-700">Balance Sheet (Financial year: 01/04/2027 to 31/03/2028)</h1>
+        </div>
+        <button onclick="window.print()" class="no-print inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-orange-600 text-white font-semibold text-sm hover:bg-orange-700 transition-colors shadow-sm shrink-0">
+          <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+          </svg>
+          Print Assignment 3
+        </button>
+      </div>
+
+      <!-- Balance Sheet Table -->
+      <div class="bg-white rounded-2xl shadow-sm border border-orange-200 overflow-hidden mb-8 print-card">
+        <div class="bg-orange-600 text-white px-6 py-4">
+          <h2 class="text-lg font-bold">Balance Sheet</h2>
+        </div>
+        <div class="overflow-x-auto table-scroll">
+          <table class="w-full text-left border-collapse min-w-[700px]">
+            <thead>
+              <tr class="bg-yellow-300 text-orange-950 text-sm font-bold uppercase">
+                <th class="px-5 py-3 border-b-2 border-r border-orange-300 w-1/3">Liability</th>
+                <th class="px-5 py-3 border-b-2 border-r-2 border-orange-400 text-right w-1/6">Amount</th>
+                <th class="px-5 py-3 border-b-2 border-r border-orange-300 w-1/3">Assets</th>
+                <th class="px-5 py-3 border-b-2 border-orange-300 text-right w-1/6">Amount</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-orange-100 text-sm">
+              <tr class="hover:bg-yellow-50"><td class="px-5 py-3 border-r border-orange-100">Capital</td><td class="px-5 py-3 border-r-2 border-orange-300 text-right font-medium">4,71,700</td><td class="px-5 py-3 border-r border-orange-100">Furniture</td><td class="px-5 py-3 text-right font-medium">25,000</td></tr>
+              <tr class="bg-orange-50/50 hover:bg-yellow-50"><td class="px-5 py-3 border-r border-orange-100">Loan(city finance)</td><td class="px-5 py-3 border-r-2 border-orange-300 text-right font-medium">1,50,000</td><td class="px-5 py-3 border-r border-orange-100">Building</td><td class="px-5 py-3 text-right font-medium">1,20,000</td></tr>
+              <tr class="hover:bg-yellow-50"><td class="px-5 py-3 border-r border-orange-100">Reserve</td><td class="px-5 py-3 border-r-2 border-orange-300 text-right font-medium">20,000</td><td class="px-5 py-3 border-r border-orange-100">Bill receivable</td><td class="px-5 py-3 text-right font-medium">10,000</td></tr>
+              <tr class="bg-orange-50/50 hover:bg-yellow-50"><td class="px-5 py-3 border-r border-orange-100">Profit &amp; Loss A/C</td><td class="px-5 py-3 border-r-2 border-orange-300 text-right font-medium">50,000</td><td class="px-5 py-3 border-r border-orange-100">Good will</td><td class="px-5 py-3 text-right font-medium">1,00,000</td></tr>
+              <tr class="hover:bg-yellow-50">
+                <td class="px-5 py-3 border-r border-orange-100">
+                  <div class="font-semibold text-gray-900">Amit Roy</div>
+                  <div class="text-xs text-gray-600 mt-0.5">31-03-2027 by-01 56 days 10,000<br/>31-03-2027 by-02 45 days 15,000</div>
+                </td>
+                <td class="px-5 py-3 border-r-2 border-orange-300 text-right font-medium align-top">25,000</td>
+                <td class="px-5 py-3 border-r border-orange-100">
+                  <div class="font-semibold text-gray-900">Bimal Saha</div>
+                  <div class="text-xs text-gray-600 mt-0.5">31-03-2027 bill 001 6days 16,000<br/>31-03-2027 bill 02 16 days 14,000</div>
+                </td>
+                <td class="px-5 py-3 text-right font-medium align-top">30,000</td>
+              </tr>
+              <tr class="bg-orange-50/50 hover:bg-yellow-50">
+                <td class="px-5 py-3 border-r border-orange-100">
+                  <div class="font-semibold text-gray-900">Anupam Dutta</div>
+                  <div class="text-xs text-gray-600 mt-0.5">31-03-2027 byc-01 26 days 5,000<br/>31-03-2027 byc-02 40 days 10,000</div>
+                </td>
+                <td class="px-5 py-3 border-r-2 border-orange-300 text-right font-medium align-top">15,000</td>
+                <td class="px-5 py-3 border-r border-orange-100">
+                  <div class="font-semibold text-gray-900">Susanta Debnath</div>
+                  <div class="text-xs text-gray-600 mt-0.5">31-03-2027 byt1 50 days 10,000<br/>31-03-2027 byh2 35 days 10,000</div>
+                </td>
+                <td class="px-5 py-3 text-right font-medium align-top">20,000</td>
+              </tr>
+              <tr class="hover:bg-yellow-50"><td class="px-5 py-3 border-r border-orange-100">Out salary</td><td class="px-5 py-3 border-r-2 border-orange-300 text-right font-medium">25,000</td><td class="px-5 py-3 border-r border-orange-100">Closing Stock</td><td class="px-5 py-3 text-right font-medium">3,56,700</td></tr>
+              <tr class="bg-orange-50/50 hover:bg-yellow-50"><td class="px-5 py-3 border-r border-orange-100">Out rent</td><td class="px-5 py-3 border-r-2 border-orange-300 text-right font-medium">10,000</td><td class="px-5 py-3 border-r border-orange-100">Cash</td><td class="px-5 py-3 text-right font-medium">45,000</td></tr>
+              <tr class="hover:bg-yellow-50"><td class="px-5 py-3 border-r border-orange-100"></td><td class="px-5 py-3 border-r-2 border-orange-300"></td><td class="px-5 py-3 border-r border-orange-100">Sbi(Bank)</td><td class="px-5 py-3 text-right font-medium">35,000</td></tr>
+              <tr class="bg-orange-50/50 hover:bg-yellow-50"><td class="px-5 py-3 border-r border-orange-100"></td><td class="px-5 py-3 border-r-2 border-orange-300"></td><td class="px-5 py-3 border-r border-orange-100">Ubi(Bank)</td><td class="px-5 py-3 text-right font-medium">25,000</td></tr>
+            </tbody>
+            <tfoot>
+              <tr class="bg-yellow-400 text-orange-950 font-extrabold text-sm border-t-2 border-orange-400">
+                <td class="px-5 py-3.5 border-r border-orange-400">Total:</td>
+                <td class="px-5 py-3.5 border-r-2 border-orange-500 text-right">7,66,700</td>
+                <td class="px-5 py-3.5 border-r border-orange-400">Total:</td>
+                <td class="px-5 py-3.5 text-right">7,66,700</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Stock Item Table -->
+      <div class="bg-white rounded-2xl shadow-sm border border-orange-200 overflow-hidden mb-8 print-card">
+        <div class="bg-orange-600 text-white px-6 py-4">
+          <h2 class="text-lg font-bold">Stock Item</h2>
+        </div>
+        <div class="overflow-x-auto table-scroll">
+          <table class="w-full text-left border-collapse min-w-[560px]">
+            <thead>
+              <tr class="bg-yellow-300 text-orange-950 text-sm font-bold uppercase">
+                <th class="px-5 py-3 border-b-2 border-orange-300">SL NO</th>
+                <th class="px-5 py-3 border-b-2 border-orange-300">ITEM NAME</th>
+                <th class="px-5 py-3 border-b-2 border-orange-300">QUANTITY</th>
+                <th class="px-5 py-3 border-b-2 border-orange-300">RATE</th>
+                <th class="px-5 py-3 border-b-2 border-orange-300 text-right">VALUE</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-orange-100 text-sm">
+              <tr class="hover:bg-yellow-50"><td class="px-5 py-2.5">1</td><td class="px-5 py-2.5 font-medium">Key Board</td><td class="px-5 py-2.5">10 pcs</td><td class="px-5 py-2.5">@ 150</td><td class="px-5 py-2.5 text-right font-medium">1,500</td></tr>
+              <tr class="bg-orange-50/50 hover:bg-yellow-50"><td class="px-5 py-2.5">2</td><td class="px-5 py-2.5 font-medium">Mouse</td><td class="px-5 py-2.5">10 pcs</td><td class="px-5 py-2.5">@ 180</td><td class="px-5 py-2.5 text-right font-medium">1,800</td></tr>
+              <tr class="hover:bg-yellow-50"><td class="px-5 py-2.5">3</td><td class="px-5 py-2.5 font-medium">Monitor</td><td class="px-5 py-2.5">12 pcs</td><td class="px-5 py-2.5">@4,700</td><td class="px-5 py-2.5 text-right font-medium">56,400</td></tr>
+              <tr class="bg-orange-50/50 hover:bg-yellow-50"><td class="px-5 py-2.5">4</td><td class="px-5 py-2.5 font-medium">Printer</td><td class="px-5 py-2.5">15 pcs</td><td class="px-5 py-2.5">@2,600</td><td class="px-5 py-2.5 text-right font-medium">39,000</td></tr>
+              <tr class="hover:bg-yellow-50"><td class="px-5 py-2.5">5</td><td class="px-5 py-2.5 font-medium">Hard Disk</td><td class="px-5 py-2.5">25 pcs</td><td class="px-5 py-2.5">@2,300</td><td class="px-5 py-2.5 text-right font-medium">57,500</td></tr>
+              <tr class="bg-orange-50/50 hover:bg-yellow-50"><td class="px-5 py-2.5">6</td><td class="px-5 py-2.5 font-medium">C,D Rom</td><td class="px-5 py-2.5">10 pcs</td><td class="px-5 py-2.5">@650</td><td class="px-5 py-2.5 text-right font-medium">6,500</td></tr>
+              <tr class="hover:bg-yellow-50"><td class="px-5 py-2.5">7</td><td class="px-5 py-2.5 font-medium">R.W Rom</td><td class="px-5 py-2.5">10 pcs</td><td class="px-5 py-2.5">@1,800</td><td class="px-5 py-2.5 text-right font-medium">18,000</td></tr>
+              <tr class="bg-orange-50/50 hover:bg-yellow-50"><td class="px-5 py-2.5">8</td><td class="px-5 py-2.5 font-medium">Floppy Disk</td><td class="px-5 py-2.5">30 pcs</td><td class="px-5 py-2.5">@250</td><td class="px-5 py-2.5 text-right font-medium">7,500</td></tr>
+              <tr class="hover:bg-yellow-50"><td class="px-5 py-2.5">9</td><td class="px-5 py-2.5 font-medium">Mother Board</td><td class="px-5 py-2.5">10 pcs</td><td class="px-5 py-2.5">@2,800</td><td class="px-5 py-2.5 text-right font-medium">28,000</td></tr>
+              <tr class="bg-orange-50/50 hover:bg-yellow-50"><td class="px-5 py-2.5">10</td><td class="px-5 py-2.5 font-medium">Processor</td><td class="px-5 py-2.5">10 pcs</td><td class="px-5 py-2.5">@5,800</td><td class="px-5 py-2.5 text-right font-medium">58,000</td></tr>
+              <tr class="hover:bg-yellow-50"><td class="px-5 py-2.5">11</td><td class="px-5 py-2.5 font-medium">Ram</td><td class="px-5 py-2.5">10 pcs</td><td class="px-5 py-2.5">@2,200</td><td class="px-5 py-2.5 text-right font-medium">22,000</td></tr>
+              <tr class="bg-orange-50/50 hover:bg-yellow-50"><td class="px-5 py-2.5">12</td><td class="px-5 py-2.5 font-medium">Cabinet</td><td class="px-5 py-2.5">35 pcs</td><td class="px-5 py-2.5">@1,100</td><td class="px-5 py-2.5 text-right font-medium">38,500</td></tr>
+              <tr class="hover:bg-yellow-50"><td class="px-5 py-2.5">13</td><td class="px-5 py-2.5 font-medium">Ups</td><td class="px-5 py-2.5">10 pcs</td><td class="px-5 py-2.5">@2,200</td><td class="px-5 py-2.5 text-right font-medium">22,000</td></tr>
+            </tbody>
+            <tfoot>
+              <tr class="bg-yellow-400 text-orange-950 font-extrabold text-sm border-t-2 border-orange-400">
+                <td colspan="4" class="px-5 py-3.5 text-right">Total:</td>
+                <td class="px-5 py-3.5 text-right">3,56,700</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Voucher Entry List -->
+      <div class="bg-white rounded-2xl shadow-sm border border-orange-200 overflow-hidden print-card">
+        <div class="bg-orange-600 text-white px-6 py-4">
+          <h2 class="text-lg font-bold">Voucher Entry</h2>
+        </div>
+        <div class="p-6">
+          <ol class="list-decimal list-inside space-y-2.5 text-sm text-gray-800 leading-relaxed">
+            <li class="p-2.5 rounded-lg bg-orange-50 border border-orange-100">Received Cash Rs.25,000 as Capital.</li>
+            <li class="p-2.5 rounded-lg bg-yellow-50 border border-yellow-200">Received from Susanta Debnath against old Bill: BYH2 Rs.8,000 by Bank (UBI).</li>
+            <li class="p-2.5 rounded-lg bg-orange-50 border border-orange-100">Paid Salary Rs. 8,000 to staff by Cash.</li>
+            <li class="p-2.5 rounded-lg bg-yellow-50 border border-yellow-200">Sale 2 pcs ups @2,450 by SBI(Cheque-0085)</li>
+            <li class="p-2.5 rounded-lg bg-orange-50 border border-orange-100">Paid Rs.3, 500 to Amit Roy Bill: By-02.</li>
+            <li class="p-2.5 rounded-lg bg-yellow-50 border border-yellow-200">Paid outstanding salary rs.10,000 by cash.</li>
+            <li class="p-2.5 rounded-lg bg-orange-50 border border-orange-100">Purchase 3 pcs Hard Disk, 5 Floppy Disk and 5 pcs monitor by SBI (Bank) as Opening Rate.</li>
+            <li class="p-2.5 rounded-lg bg-yellow-50 border border-yellow-200">Commission Received Rs. 2,500 by cash.</li>
+            <li class="p-2.5 rounded-lg bg-orange-50 border border-orange-100">Sold 2 pcs of Processor @ Rs. 8,800 to Icon Software Ltd(Bill:Nbl 320)</li>
+            <li class="p-2.5 rounded-lg bg-yellow-50 border border-yellow-200">Sale 2 pcs Hard Disk, 2 Floppy Disk, and 2 pcs Monitor @2,800,@450,@6,000 by SBI.</li>
+            <li class="p-2.5 rounded-lg bg-orange-50 border border-orange-100">Sold 2 pcs Ram @3,200 and 2 pcs RWROM @ Rs.2,200 to Park Software Ltd.(Bill:Nbl-520)</li>
+            <li class="p-2.5 rounded-lg bg-yellow-50 border border-yellow-200">Received from Bimal Saha against old Bill: Bill-01 Rs. 10,000 by Bank (UBI) and Balance Amount will be Bad debt.</li>
+            <li class="p-2.5 rounded-lg bg-orange-50 border border-orange-100">Balance Amount adjusted with Reserve.</li>
+            <li class="p-2.5 rounded-lg bg-yellow-50 border border-yellow-200">Interest Received from UBI 2% on current Balance.</li>
+            <li class="p-2.5 rounded-lg bg-orange-50 border border-orange-100">Cash Deposited Rs. 5,000 to UBI.</li>
+            <li class="p-2.5 rounded-lg bg-yellow-50 border border-yellow-200">Paid Wages Rs. 1,600 by cash.</li>
+            <li class="p-2.5 rounded-lg bg-orange-50 border border-orange-100">Bank Interest Rs. 150 Transferred from UBI to SBI.</li>
+            <li class="p-2.5 rounded-lg bg-yellow-50 border border-yellow-200">Paid Rs. 5,500 to Anupam Dutta Bill: BYC-02.</li>
+            <li class="p-2.5 rounded-lg bg-orange-50 border border-orange-100">Clear Loan amount 25,000 with 10% Interest to City Finance by Bank.</li>
+            <li class="p-2.5 rounded-lg bg-yellow-50 border border-yellow-200">Depreciation Charge on Fixed Assets 2%.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 5: ASSIGNMENT 4 ==================== -->
+    <section id="assignment-4" class="tab-section">
+      <!-- Header Bar -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white rounded-2xl p-6 border-l-8 border-orange-600 shadow-sm mb-6 print-card">
+        <div>
+          <span class="inline-block bg-yellow-300 text-orange-900 text-xs font-bold uppercase px-2.5 py-0.5 rounded-md mb-1">Assignment 4</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-orange-700">Balance Sheet (Financial year: 01/04/2027 to 31/03/2028)</h1>
+        </div>
+        <button onclick="window.print()" class="no-print inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-orange-600 text-white font-semibold text-sm hover:bg-orange-700 transition-colors shadow-sm shrink-0">
+          <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+          </svg>
+          Print Assignment 4
+        </button>
+      </div>
+
+      <!-- Balance Sheet Table -->
+      <div class="bg-white rounded-2xl shadow-sm border border-orange-200 overflow-hidden mb-8 print-card">
+        <div class="bg-orange-600 text-white px-6 py-4">
+          <h2 class="text-lg font-bold">Balance Sheet</h2>
+        </div>
+        <div class="overflow-x-auto table-scroll">
+          <table class="w-full text-left border-collapse min-w-[700px]">
+            <thead>
+              <tr class="bg-yellow-300 text-orange-950 text-sm font-bold uppercase">
+                <th class="px-5 py-3 border-b-2 border-r border-orange-300 w-1/3">Liability</th>
+                <th class="px-5 py-3 border-b-2 border-r-2 border-orange-400 text-right w-1/6">Amount</th>
+                <th class="px-5 py-3 border-b-2 border-r border-orange-300 w-1/3">Assets</th>
+                <th class="px-5 py-3 border-b-2 border-orange-300 text-right w-1/6">Amount</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-orange-100 text-sm">
+              <tr class="hover:bg-yellow-50"><td class="px-5 py-3 border-r border-orange-100">Capital</td><td class="px-5 py-3 border-r-2 border-orange-300 text-right font-medium">3,50,000</td><td class="px-5 py-3 border-r border-orange-100">Furniture</td><td class="px-5 py-3 text-right font-medium">30,000</td></tr>
+              <tr class="bg-orange-50/50 hover:bg-yellow-50"><td class="px-5 py-3 border-r border-orange-100">Loan From L &amp; T</td><td class="px-5 py-3 border-r-2 border-orange-300 text-right font-medium">20,000</td><td class="px-5 py-3 border-r border-orange-100">Building</td><td class="px-5 py-3 text-right font-medium">40,000</td></tr>
+              <tr class="hover:bg-yellow-50"><td class="px-5 py-3 border-r border-orange-100">Reserve</td><td class="px-5 py-3 border-r-2 border-orange-300 text-right font-medium">50,000</td><td class="px-5 py-3 border-r border-orange-100">Good Will</td><td class="px-5 py-3 text-right font-medium">1,00,000</td></tr>
+              <tr class="bg-orange-50/50 hover:bg-yellow-50"><td class="px-5 py-3 border-r border-orange-100">Bank Overdraft(UBI)</td><td class="px-5 py-3 border-r-2 border-orange-300 text-right font-medium">10,000</td><td class="px-5 py-3 border-r border-orange-100">Plant &amp; Machinery</td><td class="px-5 py-3 text-right font-medium">40,000</td></tr>
+              <tr class="hover:bg-yellow-50">
+                <td class="px-5 py-3 border-r border-orange-100">
+                  <div class="font-semibold text-gray-900">Ac And Brows</div>
+                  <div class="text-xs text-gray-600 mt-0.5">31-03-2027 P023 16 Days 3,000<br/>31-03-2027 P063 12 Days 7,000</div>
+                </td>
+                <td class="px-5 py-3 border-r-2 border-orange-300 text-right font-medium align-top">10,000</td>
+                <td class="px-5 py-3 border-r border-orange-100">
+                  <div class="font-semibold text-gray-900">Hindustan Mills</div>
+                  <div class="text-xs text-gray-600 mt-0.5">31-03-2027 S0123 16 Days 16,000<br/>31-03-2027 S063 10 Days 14,000</div>
+                </td>
+                <td class="px-5 py-3 text-right font-medium align-top">30,000</td>
+              </tr>
+              <tr class="bg-orange-50/50 hover:bg-yellow-50">
+                <td class="px-5 py-3 border-r border-orange-100">
+                  <div class="font-semibold text-gray-900">Byte Cotton Mills (S.C)</div>
+                  <div class="text-xs text-gray-600 mt-0.5">31-03-2027 20 Days P123 6,000<br/>31-03-2027 30 Days P263 4,000</div>
+                </td>
+                <td class="px-5 py-3 border-r-2 border-orange-300 text-right font-medium align-top">10,000</td>
+                <td class="px-5 py-3 border-r border-orange-100">
+                  <div class="font-semibold text-gray-900">Byte Cotton Mills (S.D)</div>
+                  <div class="text-xs text-gray-600 mt-0.5">31-03-2027 Byt1 5 Days 10,000<br/>31-03-2027 Byh2 15 Days 10,000</div>
+                </td>
+                <td class="px-5 py-3 text-right font-medium align-top">20,000</td>
+              </tr>
+              <tr class="hover:bg-yellow-50"><td class="px-5 py-3 border-r border-orange-100"></td><td class="px-5 py-3 border-r-2 border-orange-300"></td><td class="px-5 py-3 border-r border-orange-100">Closing Stock</td><td class="px-5 py-3 text-right font-medium">1,00,000</td></tr>
+              <tr class="bg-orange-50/50 hover:bg-yellow-50"><td class="px-5 py-3 border-r border-orange-100"></td><td class="px-5 py-3 border-r-2 border-orange-300"></td><td class="px-5 py-3 border-r border-orange-100">Cash</td><td class="px-5 py-3 text-right font-medium">40,000</td></tr>
+              <tr class="hover:bg-yellow-50"><td class="px-5 py-3 border-r border-orange-100"></td><td class="px-5 py-3 border-r-2 border-orange-300"></td><td class="px-5 py-3 border-r border-orange-100">SBI</td><td class="px-5 py-3 text-right font-medium">25,000</td></tr>
+              <tr class="bg-orange-50/50 hover:bg-yellow-50"><td class="px-5 py-3 border-r border-orange-100"></td><td class="px-5 py-3 border-r-2 border-orange-300"></td><td class="px-5 py-3 border-r border-orange-100">UTI</td><td class="px-5 py-3 text-right font-medium">25,000</td></tr>
+            </tbody>
+            <tfoot>
+              <tr class="bg-yellow-400 text-orange-950 font-extrabold text-sm border-t-2 border-orange-400">
+                <td class="px-5 py-3.5 border-r border-orange-400">Total:</td>
+                <td class="px-5 py-3.5 border-r-2 border-orange-500 text-right">4,50,000</td>
+                <td class="px-5 py-3.5 border-r border-orange-400">Total:</td>
+                <td class="px-5 py-3.5 text-right">4,50,000</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Info Cards Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+        <div class="bg-white rounded-2xl p-5 border-t-4 border-orange-500 shadow-sm print-card">
+          <h3 class="text-sm font-bold uppercase text-orange-700 mb-3">Stock Group</h3>
+          <ul class="space-y-1.5 text-sm text-gray-800">
+            <li class="px-3 py-1.5 rounded-lg bg-yellow-100 font-medium">Raw Material</li>
+            <li class="px-3 py-1.5 rounded-lg bg-yellow-100 font-medium">Finished Goods</li>
+          </ul>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border-t-4 border-yellow-400 shadow-sm print-card">
+          <h3 class="text-sm font-bold uppercase text-orange-700 mb-3">Stock Categories</h3>
+          <div class="flex flex-wrap gap-2 text-xs font-semibold text-orange-900">
+            <span class="px-2.5 py-1 rounded-md bg-yellow-200">Printed</span>
+            <span class="px-2.5 py-1 rounded-md bg-yellow-200">Plain</span>
+            <span class="px-2.5 py-1 rounded-md bg-yellow-200">Silk</span>
+            <span class="px-2.5 py-1 rounded-md bg-yellow-200">Cotton</span>
+            <span class="px-2.5 py-1 rounded-md bg-yellow-200">Color (Blue)</span>
+            <span class="px-2.5 py-1 rounded-md bg-yellow-200">Check Print</span>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border-t-4 border-orange-500 shadow-sm print-card">
+          <h3 class="text-sm font-bold uppercase text-orange-700 mb-3">Stock Godown/Location</h3>
+          <div class="flex flex-wrap gap-2 text-xs font-semibold text-orange-900">
+            <span class="px-2.5 py-1 rounded-md bg-orange-100">Nabapally</span>
+            <span class="px-2.5 py-1 rounded-md bg-orange-100">Haldia</span>
+            <span class="px-2.5 py-1 rounded-md bg-orange-100">Barasat</span>
+            <span class="px-2.5 py-1 rounded-md bg-orange-100">Habra</span>
+            <span class="px-2.5 py-1 rounded-md bg-orange-100">Bentick Street</span>
+            <span class="px-2.5 py-1 rounded-md bg-orange-100">Lalin Sarani</span>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 border-t-4 border-yellow-400 shadow-sm print-card">
+          <h3 class="text-sm font-bold uppercase text-orange-700 mb-3">Unit of Measure</h3>
+          <ul class="space-y-1 text-xs text-gray-800 font-medium">
+            <li>• Mtr =(Simple)</li>
+            <li>• Reel =(Simple)</li>
+            <li>• Reel Of 100 Mtr=(Compound)</li>
+            <li>• Pcs =(Simple)</li>
+            <li>• Box Of 100 Pcs=(Compound)</li>
+            <li>• Box =(Simple)</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Product & Item Table -->
+      <div class="bg-white rounded-2xl shadow-sm border border-orange-200 overflow-hidden mb-8 print-card">
+        <div class="bg-orange-600 text-white px-6 py-4">
+          <h2 class="text-lg font-bold">Product &amp; Item</h2>
+        </div>
+        <div class="overflow-x-auto table-scroll">
+          <table class="w-full text-left border-collapse min-w-[640px]">
+            <thead>
+              <tr class="bg-yellow-300 text-orange-950 text-sm font-bold uppercase">
+                <th class="px-5 py-3 border-b-2 border-orange-300">Item Name</th>
+                <th class="px-5 py-3 border-b-2 border-orange-300">Quantity</th>
+                <th class="px-5 py-3 border-b-2 border-orange-300">Rate</th>
+                <th class="px-5 py-3 border-b-2 border-orange-300 text-right">Value</th>
+                <th class="px-5 py-3 border-b-2 border-orange-300">Godown</th>
+                <th class="px-5 py-3 border-b-2 border-orange-300">Categories</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-orange-100 text-sm">
+              <tr class="bg-orange-100 text-orange-950 font-bold">
+                <td colspan="6" class="px-5 py-2.5 uppercase tracking-wide text-xs">Raw Material</td>
+              </tr>
+              <tr class="hover:bg-yellow-50"><td class="px-5 py-2.5 font-medium">Silk Cloth</td><td class="px-5 py-2.5">10 Reels</td><td class="px-5 py-2.5">@1500</td><td class="px-5 py-2.5 text-right font-medium">15000</td><td class="px-5 py-2.5">Habra</td><td class="px-5 py-2.5">Plain</td></tr>
+              <tr class="bg-orange-50/50 hover:bg-yellow-50"><td class="px-5 py-2.5 font-medium">Cotton Cloths</td><td class="px-5 py-2.5">10 Reels</td><td class="px-5 py-2.5">@7500</td><td class="px-5 py-2.5 text-right font-medium">75000</td><td class="px-5 py-2.5">Bentick Street</td><td class="px-5 py-2.5">Printed</td></tr>
+              <tr class="hover:bg-yellow-50"><td class="px-5 py-2.5 font-medium">Cotton</td><td class="px-5 py-2.5">20 Box</td><td class="px-5 py-2.5">@100</td><td class="px-5 py-2.5 text-right font-medium">2000</td><td class="px-5 py-2.5">Barasat</td><td class="px-5 py-2.5">Color(Blue)</td></tr>
+              <tr class="bg-orange-50/50 hover:bg-yellow-50"><td class="px-5 py-2.5 font-medium">Thread</td><td class="px-5 py-2.5">30 Box</td><td class="px-5 py-2.5">@100</td><td class="px-5 py-2.5 text-right font-medium">3000</td><td class="px-5 py-2.5">Lalin Sarani</td><td class="px-5 py-2.5">Silk</td></tr>
+              <tr class="bg-orange-100 text-orange-950 font-bold">
+                <td colspan="6" class="px-5 py-2.5 uppercase tracking-wide text-xs">Finished Goods</td>
+              </tr>
+              <tr class="hover:bg-yellow-50"><td class="px-5 py-2.5 font-medium">Shirt</td><td class="px-5 py-2.5">4 Pcs</td><td class="px-5 py-2.5">@300</td><td class="px-5 py-2.5 text-right font-medium">1200</td><td class="px-5 py-2.5">Haldia</td><td class="px-5 py-2.5">Printed</td></tr>
+              <tr class="bg-orange-50/50 hover:bg-yellow-50"><td class="px-5 py-2.5 font-medium">Trousers</td><td class="px-5 py-2.5">2 Pcs</td><td class="px-5 py-2.5">@250</td><td class="px-5 py-2.5 text-right font-medium">500</td><td class="px-5 py-2.5">Nabapally</td><td class="px-5 py-2.5">Cotton</td></tr>
+              <tr class="hover:bg-yellow-50"><td class="px-5 py-2.5 font-medium">Salwar Suits</td><td class="px-5 py-2.5">2 Pcs</td><td class="px-5 py-2.5">@450</td><td class="px-5 py-2.5 text-right font-medium">900</td><td class="px-5 py-2.5">Barasat</td><td class="px-5 py-2.5">Silk</td></tr>
+              <tr class="bg-orange-50/50 hover:bg-yellow-50"><td class="px-5 py-2.5 font-medium">Saree</td><td class="px-5 py-2.5">2 Pcs</td><td class="px-5 py-2.5">@1200</td><td class="px-5 py-2.5 text-right font-medium">2400</td><td class="px-5 py-2.5">Habra</td><td class="px-5 py-2.5">Check Print</td></tr>
+            </tbody>
+            <tfoot>
+              <tr class="bg-yellow-400 text-orange-950 font-extrabold text-sm border-t-2 border-orange-400">
+                <td colspan="3" class="px-5 py-3.5 text-right">Total Value:</td>
+                <td class="px-5 py-3.5 text-right">1,00,000</td>
+                <td colspan="2"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Cost Categories & Cost Centre Table -->
+      <div class="bg-white rounded-2xl shadow-sm border border-orange-200 overflow-hidden mb-8 print-card">
+        <div class="bg-orange-600 text-white px-6 py-4">
+          <h2 class="text-lg font-bold">Cost Categories &amp; Cost Centre</h2>
+        </div>
+        <div class="overflow-x-auto table-scroll">
+          <table class="w-full text-left border-collapse min-w-[520px]">
+            <thead>
+              <tr class="bg-yellow-300 text-orange-950 text-sm font-bold uppercase">
+                <th class="px-6 py-3 border-b-2 border-orange-300 w-1/3">Cost Categories</th>
+                <th class="px-6 py-3 border-b-2 border-orange-300">Cost Centre</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-orange-100 text-sm">
+              <tr class="hover:bg-yellow-50">
+                <td class="px-6 py-3.5 font-bold text-orange-800">Total Cost</td>
+                <td class="px-6 py-3.5">Production Cost, Sale Cost, Administration Cost, Advertisement Cost</td>
+              </tr>
+              <tr class="bg-orange-50/50 hover:bg-yellow-50">
+                <td class="px-6 py-3.5 font-bold text-orange-800">Total Revenue</td>
+                <td class="px-6 py-3.5">Revenue From Others Sources, Revenue From Cash Sale, Revenue From Credit Sale</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Voucher Entry List -->
+      <div class="bg-white rounded-2xl shadow-sm border border-orange-200 overflow-hidden print-card">
+        <div class="bg-orange-600 text-white px-6 py-4">
+          <h2 class="text-lg font-bold">Voucher Entry</h2>
+        </div>
+        <div class="p-6">
+          <ol class="list-decimal list-inside space-y-2.5 text-sm text-gray-800 leading-relaxed">
+            <li class="p-2.5 rounded-lg bg-orange-50 border border-orange-100">Paid Rs. 3000 To Ac &amp; Brows Against Bill No. P023</li>
+            <li class="p-2.5 rounded-lg bg-yellow-50 border border-yellow-200">Paid Electricity Bill Rs. 1,000 For Production Building And Rs. 500 For Office Building.</li>
+            <li class="p-2.5 rounded-lg bg-orange-50 border border-orange-100">Paid Rent Rs. 8,00 By Cheque (# 456) Of SBI.</li>
+            <li class="p-2.5 rounded-lg bg-yellow-50 border border-yellow-200">Purchase 5 Reels Of Silk Cloth @ Rs.1500 Each From Byte Cotton Mills(Bill No: NB-002)</li>
+            <li class="p-2.5 rounded-lg bg-orange-50 border border-orange-100">Paid Rs.4,500 To Ac &amp; Brows Of Against Old Bill(P063)</li>
+            <li class="p-2.5 rounded-lg bg-yellow-50 border border-yellow-200">Received Rs. 8,500 From Byte Cotton Mills Of Against Old Bill (Byh2) By Cash.</li>
+            <li class="p-2.5 rounded-lg bg-orange-50 border border-orange-100">Purchase 3 Reel Silk Cloth, 3 Box Button, And 3 Pcs Thread@1,500,@100,@100 From Ac &amp; Brows (Bill No:NB-003)</li>
+            <li class="p-2.5 rounded-lg bg-yellow-50 border border-yellow-200">Commission Received Rs.1, 500 by Cash.</li>
+            <li class="p-2.5 rounded-lg bg-orange-50 border border-orange-100">Sale 3 Reel Silk Cloth, 3 Box Button, And 3 Pcs Thread @2,500,@150,@150 By Bank(UTI) Cheque(#678)</li>
+            <li class="p-2.5 rounded-lg bg-yellow-50 border border-yellow-200">Sale 1 Pcs Shirt,1 Sharee,And 1 Pcs Trousers @4,80,@2,450,@5,00 To Tapas Bastralaya (Bill No:NB-004)</li>
+            <li class="p-2.5 rounded-lg bg-orange-50 border border-orange-100">Purchase Stationery Rs. 500.</li>
+            <li class="p-2.5 rounded-lg bg-yellow-50 border border-yellow-200">Full Amount Received From Tapas Bastralaya Against Old Bill (Byt1) By Cash.</li>
+            <li class="p-2.5 rounded-lg bg-orange-50 border border-orange-100">Received Rs.7,500 From Byte Cotton Mills Of Against (Bill No:Byt1)</li>
+            <li class="p-2.5 rounded-lg bg-yellow-50 border border-yellow-200">Deposited the cash in to bank(sbi) which have been received against(bill no:byt1)</li>
+            <li class="p-2.5 rounded-lg bg-orange-50 border border-orange-100">Interest Received From SBI @2% Against Current Balance.</li>
+            <li class="p-2.5 rounded-lg bg-yellow-50 border border-yellow-200">Paid Salary by Cheque (#597) Rs 6,000 from SBI Basic: 4500, Da: 500, Hra: 1,000 and Less Pf: 500.</li>
+            <li class="p-2.5 rounded-lg bg-orange-50 border border-orange-100">Fresh Capital Invest Rs. 15,000</li>
+            <li class="p-2.5 rounded-lg bg-yellow-50 border border-yellow-200">Paid Wages Rs.1,600 By Cash And Salary Rs. 1,800 By Bank (Cheque No: #7890)</li>
+            <li class="p-2.5 rounded-lg bg-orange-50 border border-orange-100">Sale 4 Reel Silk Cloth, 4 Box Button And 4 Pcs Thread @3,500,@250,@250 By Bank(UTI) Cheque(#896)</li>
+            <li class="p-2.5 rounded-lg bg-yellow-50 border border-yellow-200">Paid Rs.3,500 To Ac &amp; Brows Against Bill(Bill No:NB-003)</li>
+            <li class="p-2.5 rounded-lg bg-orange-50 border border-orange-100">Clear Loan Amount Rs. 20,000 With 10% Interest Paid To L &amp; T Finance By Bank.</li>
+            <li class="p-2.5 rounded-lg bg-yellow-50 border border-yellow-200">Depreciation On Fixed Assets 2%</li>
+            <li class="p-2.5 rounded-lg bg-orange-50 border border-orange-100">Received Rs. 20,000 From Hindustan Mills Against Pending Bill</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="no-print bg-orange-600 text-orange-100 text-center py-4 text-xs sm:text-sm border-t-4 border-yellow-400">
+    <div class="max-w-7xl mx-auto px-4">
+      Tally ERP 9 Practical Assignments &bull; Financial Year 2027-2028
+    </div>
+  </footer>
+
+  <!-- SPA Navigation & Mobile Menu Script -->
+  <script>
+    /**
+     * Switches the active content section and updates navbar button styles.
+     * @param {string} tabId - The ID of the section to show.
+     */
+    function switchTab(tabId) {
+      // Hide all sections
+      document.querySelectorAll('.tab-section').forEach(section => {
+        section.classList.remove('active');
+      });
+
+      // Show selected section
+      const target = document.getElementById(tabId);
+      if (target) {
+        target.classList.add('active');
+      }
+
+      // Update Desktop Nav Buttons
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.getAttribute('data-tab') === tabId) {
+          btn.classList.add('bg-yellow-400', 'text-orange-900', 'shadow-sm');
+          btn.classList.remove('text-white', 'hover:bg-orange-500');
+        } else {
+          btn.classList.remove('bg-yellow-400', 'text-orange-900', 'shadow-sm');
+          btn.classList.add('text-white', 'hover:bg-orange-500');
+        }
+      });
+
+      // Update Mobile Nav Buttons
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        if (btn.getAttribute('data-tab') === tabId) {
+          btn.classList.add('bg-yellow-400', 'text-orange-900');
+          btn.classList.remove('text-white', 'hover:bg-orange-600');
+        } else {
+          btn.classList.remove('bg-yellow-400', 'text-orange-900');
+          btn.classList.add('text-white', 'hover:bg-orange-600');
+        }
+      });
+
+      // Scroll smoothly to top when switching sections
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * Toggles the mobile hamburger menu visibility.
+     */
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      const hamburgerIcon = document.getElementById('hamburger-icon');
+      const closeIcon = document.getElementById('close-icon');
+
+      menu.classList.toggle('hidden');
+      hamburgerIcon.classList.toggle('hidden');
+      closeIcon.classList.toggle('hidden');
+    }
+  </script>
+</body>
+</html>
